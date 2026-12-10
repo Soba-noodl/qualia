@@ -1,0 +1,39 @@
+name: Checks
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint (no warnings allowed)
+        run: npx eslint . --max-warnings 0
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Lint-rule tests
+        run: npx vitest run --config scripts/compliance/vitest.config.ts
+
+      - name: Build
+        run: npm run build
